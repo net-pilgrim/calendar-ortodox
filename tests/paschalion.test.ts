@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { getOrthodoxEaster, getFastingType } from '../src/paschalion.ts';
 import { buildYearCalendar, loadLocale } from '../src/calendar.ts';
 import { parseDoxologiaMonthHtml } from '../src/scrape-doxologia.ts';
-import { parsePatriarhiaHtml, parseIcoanePangarMonthHtml } from '../src/sync-ro.ts';
+import { parsePatriarhiaHtml, parseIcoanePangarMonthHtml, parseIcoanePangarDayHtml } from '../src/sync-ro.ts';
 import path from 'node:path';
 
 test('getOrthodoxEaster for years 2024-2030', () => {
@@ -143,6 +143,16 @@ test('parseIcoanePangarMonthHtml extracts day number, imageUrl and iconPageUrl',
   assert.ok(item);
   assert.equal(item.imageUrl, 'https://icoanepangar.ro/storage/catalog/icons/craciun.webp');
   assert.equal(item.iconPageUrl, 'https://icoanepangar.ro/calendar-ortodox/2026/12/25/');
+});
+
+test('parseIcoanePangarDayHtml extracts image from icon-art has-photo', () => {
+  const html = `
+    <a class="icon-art  has-photo" href="...">
+      <img src="/storage/catalog/icoana-sfantul-ierarh-nicolae-sf74/icoana-sfantul-ierarh-nicolae-sf74-puGbD5TJ7-medium.webp">
+    </a>
+  `;
+  const imgUrl = parseIcoanePangarDayHtml(html);
+  assert.equal(imgUrl, 'https://icoanepangar.ro/storage/catalog/icoana-sfantul-ierarh-nicolae-sf74/icoana-sfantul-ierarh-nicolae-sf74-puGbD5TJ7-medium.webp');
 });
 
 

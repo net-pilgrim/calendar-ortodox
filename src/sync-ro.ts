@@ -98,6 +98,17 @@ export function parsePatriarhiaHtml(html: string, year: number): Record<string, 
   return result;
 }
 
+export function parseIcoanePangarDayHtml(html: string): string | undefined {
+  const match = html.match(/class\s*=\s*"[^"]*icon-art\s+has-photo[^"]*"/);
+  if (!match) return undefined;
+  // Extract img src inside or near this block
+  const imgMatch = html.match(/<img[^>]+src="(\/storage\/catalog\/[^"]+)"/);
+  if (imgMatch) {
+    return `https://icoanepangar.ro${imgMatch[1]}`;
+  }
+  return undefined;
+}
+
 export function parseIcoanePangarMonthHtml(html: string, year: number, month: number): Record<string, { imageUrl?: string; iconPageUrl: string }> {
   const result: Record<string, { imageUrl?: string; iconPageUrl: string }> = {};
   const mm = String(month).padStart(2, '0');
@@ -205,6 +216,33 @@ export async function main() {
           }
           if (pangarData.iconPageUrl) {
             overrides[dateStr].iconPageUrl = pangarData.iconPageUrl;
+          }
+        }
+
+        // For days marked data-has-models="1" where month page didn't yield an imageUrl, fetch day page
+        for (const [dateStr, pangarData] of Object.entries(pangarMap)) {
+          if (!pangarData.imageUrl) {
+            // Check if day had data-has-models="1" or similar in monthHtml, or just try fetching
+            // Let's check monthHtml for data-has-models="1" for this date
+            const [yyyy, mmStr, ddStr] = dateStr.split('-');
+            const dayHasModelsRegex = new RegExp(`data-has-models="1"[^>]*href="[^"]*${yyyy}/${mmStr}/${ddStr}/"|href="[^"]*${yyyy}/${mmStr}/${ddStr}/"[^>]*data-has-models="1"`);
+            // Or simpler: any article for this day with data-has-models="1"
+            const dayArticleRegex = new RegExp(`<article[^>]*data-has-models="1"[^>]*>([\\s\\S]*?${yyyy}/${mmStr}/${ddStr}/[\\s\\S]*?)<\/article>`);
+            if (dayHasModelsRegex.test(monthHtml) || monthHtml.includes(`${yyyy}/${mmStr}/${ddStr}/`)) {
+              try {
+                const dayUrl = pangarData.iconPageUrl;
+                const dayRes = await fetch(dayUrl);
+                if (dayRes.ok) {
+                  const dayHtml = await dayRes.text();
+                  const dayImg = parseIcoanePangarDayHtml(dayHtml);
+                  if (dayImg) {
+                    overrides[dateStr].imageUrl = dayImg;
+                    iconsCount++;
+                  }
+                }
+              } catch {}
+              await new Promise((resolve) => setTimeout(resolve, 100));
+            }
           }
         }
       }

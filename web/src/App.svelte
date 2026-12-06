@@ -117,10 +117,10 @@
     }
   }
 
-  function getRankBadge(rank: string): { text: string; class: string } {
-    if (rank === 'red-cross') return { text: '🔴 Cruce roșie', class: 'badge red' };
-    if (rank === 'black-cross') return { text: '⚫ Cruce neagră', class: 'badge black' };
-    return { text: '', class: '' };
+  function getRankBadge(rank: string): { html: string; class: string } {
+    if (rank === 'red-cross') return { html: '<span class="cross-glyph cross-red" title="Sărbătoare mare">✚</span>', class: 'badge red' };
+    if (rank === 'black-cross') return { html: '<span class="cross-glyph cross-black" title="Sărbătoare">†</span>', class: 'badge black' };
+    return { html: '', class: '' };
   }
 
   function getFastingEmoji(fasting: string): string {
@@ -198,8 +198,8 @@
       </div>
 
       <div class="badges">
-        {#if getRankBadge(currentDay.rank).text}
-          <span class={getRankBadge(currentDay.rank).class}>{getRankBadge(currentDay.rank).text}</span>
+        {#if getRankBadge(currentDay.rank).html}
+          <span class={getRankBadge(currentDay.rank).class}>{@html getRankBadge(currentDay.rank).html}</span>
         {/if}
         <span class="badge fasting">{getFastingEmoji(currentDay.fasting)}</span>
       </div>
@@ -235,7 +235,7 @@
       </label>
       <label>
         <input type="radio" bind:group={isMajorFeed} value={true} />
-        Doar sărbători cu cruce
+        ✚ Doar sărbători mari
       </label>
     </div>
 
@@ -405,10 +405,18 @@
     font-weight: 600;
   }
 
-  .badge.red {
-    background: #ffebee;
-    color: #c62828;
-    border: 1px solid #ffcdd2;
+  .cross-glyph.cross-red {
+    color: #c81e1e;
+    font-size: 1.35rem;
+    font-weight: 700;
+    line-height: 1;
+  }
+
+  .cross-glyph.cross-black {
+    color: #1f1f1f;
+    font-size: 1.25rem;
+    font-weight: 700;
+    line-height: 1;
   }
 
   .badge.black {

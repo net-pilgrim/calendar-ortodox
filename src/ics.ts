@@ -13,7 +13,7 @@ export interface IcsOptions {
 export function getFeastEmoji(rank: FeastRank): string {
   switch (rank) {
     case 'red-cross':
-      return '🔴✝️';
+      return '🔴✚';
     case 'black-cross':
       return '⚫†';
     case 'simple':
@@ -110,12 +110,6 @@ export function generateIcs(days: CalendarDay[], options: IcsOptions): string {
     const summary = escapeIcsText(prefixParts.length ? `${prefixParts.join(' ')} ${titleText}` : titleText);
 
     const descParts: string[] = [];
-    if (day.rank === 'red-cross') {
-      descParts.push(`🔴 ${locale.labels.redCross}`);
-    } else if (day.rank === 'black-cross') {
-      descParts.push(`⚫ ${locale.labels.blackCross}`);
-    }
-
     if (day.fastingLabel) {
       const fastingEmoji = getFastingEmoji(day.fasting);
       const fastingPrefix = fastingEmoji ? fastingEmoji + ' ' : '';
