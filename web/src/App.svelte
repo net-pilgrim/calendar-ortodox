@@ -265,8 +265,8 @@
     </div>
 
     <div class="emoji-legend">
-      <span>🔴✝️ Cruce roșie</span>
-      <span>⚫† Cruce neagră</span>
+      <span><span class="cross-red">✚</span> Cruce roșie</span>
+      <span><span class="cross-black">†</span> Cruce neagră</span>
       <span>🌿 Post</span>
       <span>🐟 Pește</span>
       <span>🍷 Ulei și vin</span>
@@ -282,7 +282,7 @@
         <li>
           <button onclick={() => { selectedDate = feast.date; window.location.hash = selectedDate; window.scrollTo({ top: 0, behavior: 'smooth' }); }}>
             <span class="feast-date">{feast.date}</span>
-            <span class="feast-badge">{feast.rank === 'red-cross' ? '🔴' : '⚫'}</span>
+            <span class="feast-badge">{feast.rank === 'red-cross' ? '<span class="cross-red">✚</span>' : '<span class="cross-black">†</span>'}</span>
             <span class="feast-title">{feast.title}</span>
             <span class="feast-fasting">{getFastingEmoji(feast.fasting).split(' ')[0]}</span>
           </button>

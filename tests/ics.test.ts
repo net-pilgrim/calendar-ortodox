@@ -19,8 +19,8 @@ test('foldLine never exceeds 75 UTF-8 bytes per line and never splits multi-byte
 });
 
 test('getFeastEmoji and getFastingEmoji mapping', () => {
-  assert.equal(getFeastEmoji('red-cross'), '🔴✚');
-  assert.equal(getFeastEmoji('black-cross'), '⚫†');
+  assert.equal(getFeastEmoji('red-cross'), '✚');
+  assert.equal(getFeastEmoji('black-cross'), '†');
   assert.equal(getFeastEmoji('simple'), '');
 
   assert.equal(getFastingEmoji('strict'), '🌿');

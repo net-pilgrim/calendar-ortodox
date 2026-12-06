@@ -13,9 +13,9 @@ export interface IcsOptions {
 export function getFeastEmoji(rank: FeastRank): string {
   switch (rank) {
     case 'red-cross':
-      return '🔴✚';
+      return '✚';
     case 'black-cross':
-      return '⚫†';
+      return '†';
     case 'simple':
       return '';
   }
