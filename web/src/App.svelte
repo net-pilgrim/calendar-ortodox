@@ -134,17 +134,6 @@
     }
   }
 
-  function getFastingIcon(fasting: string): string {
-    switch (fasting) {
-      case 'strict': return '🌿';
-      case 'fish': return '🐟';
-      case 'oil-wine': return '🍷';
-      case 'dairy': return '🧀';
-      case 'fast-free': return '✨';
-      default: return '';
-    }
-  }
-
   const icsFilename = $derived(isMajorFeed ? `${currentLocale}-major.ics` : `${currentLocale}.ics`);
   const webcalUrl = $derived(`webcal://${meta?.baseUrl ? new URL(meta.baseUrl).host + new URL(meta.baseUrl).pathname : ''}/feeds/${icsFilename}`);
   const gcalUrl = $derived(`https://calendar.google.com/calendar/r?cid=${encodeURIComponent((meta?.baseUrl || '') + '/feeds/' + icsFilename)}`);
@@ -157,15 +146,6 @@
       setTimeout(() => copied = false, 2000);
     });
   }
-
-  const upcomingFeasts = $derived(() => {
-    if (!selectedDate || days.length === 0) return [];
-    const idx = days.findIndex(d => d.date === selectedDate);
-    const sliceDays = idx !== -1 ? days.slice(idx + 1) : days;
-    return sliceDays
-      .filter(d => d.rank === 'red-cross' || d.rank === 'black-cross')
-      .slice(0, 8);
-  });
 
   const yearsList = $derived(() => {
     if (!days.length) return [new Date().getFullYear()];
@@ -187,6 +167,56 @@
       {/if}
     </div>
   </header>
+
+  <section class="card subscribe-card">
+    <h3>📅 Abonează-te și Sincronizează</h3>
+    
+    <div class="feed-toggle">
+      <label>
+        <input type="radio" bind:group={isMajorFeed} value={false} />
+        Toate zilele (sfinți + posturi)
+      </label>
+      <label>
+        <input type="radio" bind:group={isMajorFeed} value={true} />
+        ✚ Doar sărbători mari
+      </label>
+    </div>
+
+    <div class="action-buttons">
+      <a href={webcalUrl} class="btn primary">Abonează-te (iPhone / Mac)</a>
+      <a href={gcalUrl} target="_blank" rel="noopener" class="btn secondary">Android / Google Calendar</a>
+      <button onclick={copyIcsLink} class="btn outline">{copied ? 'Copiat! ✓' : 'Copiază link .ics'}</button>
+      <a href={icsDownloadUrl} download class="btn outline">Descarcă .ics (general)</a>
+    </div>
+
+    <div class="per-year-downloads">
+      <span>Ani individuali:</span>
+      {#each yearsList() as yr}
+        <a href="./feeds/{currentLocale}-{yr}.ics" download>{yr}</a>
+      {/each}
+    </div>
+
+    <div class="qr-container">
+      <div class="qr-box">
+        <img src="./qr/{currentLocale}-{isMajorFeed ? 'major-' : ''}ios.svg" alt="QR iOS" />
+        <span>Scanează pe iPhone / Mac</span>
+      </div>
+      <div class="qr-box">
+        <img src="./qr/{currentLocale}-{isMajorFeed ? 'major-' : ''}android.svg" alt="QR Android" />
+        <span>Scanează pe Android</span>
+      </div>
+    </div>
+
+    <div class="emoji-legend">
+      <span><span class="cross-red">✚</span> Sărbătoare mare</span>
+      <span><span class="cross-black">†</span> Sărbătoare</span>
+      <span>🌿 Post</span>
+      <span>🐟 Pește</span>
+      <span>🍷 Ulei și vin</span>
+      <span>🧀 Brânză/ouă</span>
+      <span>✨ Harți</span>
+    </div>
+  </section>
 
   {#if currentDay}
     <section class="card saint-card">
@@ -241,72 +271,6 @@
       </div>
     </section>
   {/if}
-
-  <section class="card subscribe-card">
-    <h3>📅 Abonează-te și Sincronizează</h3>
-    
-    <div class="feed-toggle">
-      <label>
-        <input type="radio" bind:group={isMajorFeed} value={false} />
-        Toate zilele (sfinți + posturi)
-      </label>
-      <label>
-        <input type="radio" bind:group={isMajorFeed} value={true} />
-        ✚ Doar sărbători mari
-      </label>
-    </div>
-
-    <div class="action-buttons">
-      <a href={webcalUrl} class="btn primary">Abonează-te (iPhone / Mac)</a>
-      <a href={gcalUrl} target="_blank" rel="noopener" class="btn secondary">Android / Google Calendar</a>
-      <button onclick={copyIcsLink} class="btn outline">{copied ? 'Copiat! ✓' : 'Copiază link .ics'}</button>
-      <a href={icsDownloadUrl} download class="btn outline">Descarcă .ics (general)</a>
-    </div>
-
-    <div class="per-year-downloads">
-      <span>Ani individuali:</span>
-      {#each yearsList() as yr}
-        <a href="./feeds/{currentLocale}-{yr}.ics" download>{yr}</a>
-      {/each}
-    </div>
-
-    <div class="qr-container">
-      <div class="qr-box">
-        <img src="./qr/{currentLocale}-{isMajorFeed ? 'major-' : ''}ios.svg" alt="QR iOS" />
-        <span>Scanează pe iPhone / Mac</span>
-      </div>
-      <div class="qr-box">
-        <img src="./qr/{currentLocale}-{isMajorFeed ? 'major-' : ''}android.svg" alt="QR Android" />
-        <span>Scanează pe Android</span>
-      </div>
-    </div>
-
-    <div class="emoji-legend">
-      <span><span class="cross-red">✚</span> Sărbătoare mare</span>
-      <span><span class="cross-black">†</span> Sărbătoare</span>
-      <span>🌿 Post</span>
-      <span>🐟 Pește</span>
-      <span>🍷 Ulei și vin</span>
-      <span>🧀 Brânză/ouă</span>
-      <span>✨ Harți</span>
-    </div>
-  </section>
-
-  <section class="card upcoming-card">
-    <h3>Sărbători Majore Următoare</h3>
-    <ul class="upcoming-list">
-      {#each upcomingFeasts() as feast}
-        <li>
-          <button onclick={() => { selectedDate = feast.date; window.location.hash = selectedDate; window.scrollTo({ top: 0, behavior: 'smooth' }); }}>
-            <span class="feast-date">{feast.date}</span>
-            <span class="feast-badge">{#if feast.rank === 'red-cross'}<span class="cross-red">✚</span>{:else}<span class="cross-black">†</span>{/if}</span>
-            <span class="feast-title">{feast.title}</span>
-            {#if getFastingIcon(feast.fasting)}<span class="feast-fasting">{getFastingIcon(feast.fasting)}</span>{/if}
-          </button>
-        </li>
-      {/each}
-    </ul>
-  </section>
 </main>
 
 <style>
@@ -573,57 +537,5 @@
     color: #666;
     border-top: 1px solid #eee;
     padding-top: 1rem;
-  }
-
-  .upcoming-card h3 {
-    margin-top: 0;
-    color: #6b1d2a;
-  }
-
-  .upcoming-list {
-    list-style: none;
-    padding: 0;
-    margin: 0;
-    display: flex;
-    flex-direction: column;
-    gap: 0.5rem;
-  }
-
-  .upcoming-list button {
-    width: 100%;
-    display: flex;
-    align-items: center;
-    gap: 0.75rem;
-    background: #faf6f0;
-    border: 1px solid #eee;
-    padding: 0.5rem 0.75rem;
-    border-radius: 6px;
-    cursor: pointer;
-    text-align: left;
-    font-size: 0.9rem;
-  }
-
-  .upcoming-list button:hover {
-    background: #f0e6d6;
-    border-color: #c59b27;
-  }
-
-  .feast-date {
-    font-weight: 600;
-    color: #6b1d2a;
-    min-width: 85px;
-  }
-
-  .feast-title {
-    flex: 1;
-    color: #2c2c2c;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
-
-  .feast-fasting {
-    font-size: 0.85rem;
-    color: #666;
   }
 </style>
