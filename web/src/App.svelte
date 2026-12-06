@@ -118,8 +118,8 @@
   }
 
   function getRankBadge(rank: string): { html: string; class: string } {
-    if (rank === 'red-cross') return { html: '<span class="cross-glyph cross-red" title="Sărbătoare mare">✝</span>', class: 'badge red' };
-    if (rank === 'black-cross') return { html: '<span class="cross-glyph cross-black" title="Sărbătoare">✝</span>', class: 'badge black' };
+    if (rank === 'red-cross') return { html: '<span class="cross-glyph cross-red" title="Sărbătoare mare">†</span>', class: 'badge red' };
+    if (rank === 'black-cross') return { html: '<span class="cross-glyph cross-black" title="Sărbătoare">†</span>', class: 'badge black' };
     return { html: '', class: '' };
   }
 
@@ -178,7 +178,7 @@
       </label>
       <label>
         <input type="radio" bind:group={isMajorFeed} value={true} />
-        <span class="cross-red">✝</span> Doar sărbători mari
+        <span class="cross-red">†</span> Doar sărbători mari
       </label>
     </div>
 
@@ -208,8 +208,8 @@
     </div>
 
     <div class="emoji-legend">
-      <span><span class="cross-red">✝</span> Sărbătoare mare</span>
-      <span><span class="cross-black">✝</span> Sărbătoare</span>
+      <span><span class="cross-red">†</span> Sărbătoare mare</span>
+      <span><span class="cross-black">†</span> Sărbătoare</span>
       <span>🌿 Post</span>
       <span>🐟 Pește</span>
       <span>🍷 Ulei și vin</span>
@@ -224,7 +224,8 @@
         <img 
           src={currentDay.iconUrl} 
           alt={currentDay.title} 
-          class="saint-icon" 
+          class="saint-icon"
+          referrerpolicy="no-referrer" 
           onerror={(e) => {(e.target as HTMLImageElement).src = './icons/default.svg';}}
         />
         <div class="date-controls">
@@ -241,9 +242,9 @@
       {#if getRankBadge(currentDay.rank).html || getFastingLabel(currentDay.fasting)}
       <div class="badges">
         {#if currentDay.rank === 'red-cross'}
-          <span class="badge red"><span class="cross-glyph cross-red" title="Sărbătoare mare">✝</span></span>
+          <span class="badge red"><span class="cross-glyph cross-red" title="Sărbătoare mare">†</span></span>
         {:else if currentDay.rank === 'black-cross'}
-          <span class="badge black"><span class="cross-glyph cross-black" title="Sărbătoare">✝</span></span>
+          <span class="badge black"><span class="cross-glyph cross-black" title="Sărbătoare">†</span></span>
         {/if}
         {#if getFastingLabel(currentDay.fasting)}
           <span class="badge fasting">{getFastingLabel(currentDay.fasting)}</span>
