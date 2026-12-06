@@ -32,7 +32,7 @@ export async function generateQrSvgs(baseUrl: string, localeCode: string, outQrD
   const opts = {
     type: 'svg' as const,
     margin: 1,
-    width: 180,
+    width: 260,
     color: { dark: '#3b1518', light: '#ffffff' },
   };
 

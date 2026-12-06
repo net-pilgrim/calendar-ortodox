@@ -523,11 +523,14 @@
   }
 
   .qr-box img {
-    width: 120px;
-    height: 120px;
-    margin-bottom: 0.5rem;
+    width: 240px;
+    height: 240px;
+    max-width: 75vw;
+    margin-bottom: 0.6rem;
+    padding: 8px;
+    background: #fff;
     border: 1px solid #ddd;
-    border-radius: 4px;
+    border-radius: 8px;
   }
 
   .emoji-legend {
