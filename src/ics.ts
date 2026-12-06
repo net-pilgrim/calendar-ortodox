@@ -1,4 +1,4 @@
-import type { CalendarDay, LocaleConfig } from './types.ts';
+import type { CalendarDay, FeastRank, FastingType, LocaleConfig } from './types.ts';
 import { addDays } from './paschalion.ts';
 
 export interface IcsOptions {
@@ -8,6 +8,34 @@ export interface IcsOptions {
   mode: 'all' | 'major';
   resolveIcon: (day: CalendarDay) => { url: string; mimeType: string };
   dtstamp?: string; // YYYYMMDDTHHMMSSZ
+}
+
+export function getFeastEmoji(rank: FeastRank): string {
+  switch (rank) {
+    case 'red-cross':
+      return '🔴✝️';
+    case 'black-cross':
+      return '⚫†';
+    case 'simple':
+      return '';
+  }
+}
+
+export function getFastingEmoji(fasting: FastingType): string {
+  switch (fasting) {
+    case 'strict':
+      return '🌿';
+    case 'oil-wine':
+      return '🍷';
+    case 'fish':
+      return '🐟';
+    case 'dairy':
+      return '🧀';
+    case 'fast-free':
+      return '✨';
+    case 'none':
+      return '';
+  }
 }
 
 export function escapeIcsText(text: string): string {
@@ -49,7 +77,7 @@ export function generateIcs(days: CalendarDay[], options: IcsOptions): string {
     if (mode === 'major') {
       return day.rank === 'red-cross' || day.rank === 'black-cross';
     }
-    return day.allTitles.length > 0;
+    return day.allTitles.length > 0 || (day.fasting !== 'none' && day.fasting !== 'fast-free');
   });
 
   const now = dtstamp || new Date().toISOString().replace(/[-:]/g, '').replace(/\.\d+/, '');
@@ -77,26 +105,24 @@ export function generateIcs(days: CalendarDay[], options: IcsOptions): string {
     const nd = String(nextDateObj.getUTCDate()).padStart(2, '0');
     const dtend = `${ny}${nm}${nd}`;
 
-    let summaryPrefix = '';
-    if (day.rank === 'red-cross') {
-      summaryPrefix = '✝️ ';
-    } else if (day.rank === 'black-cross') {
-      summaryPrefix = '† ';
-    }
-    const summary = escapeIcsText(summaryPrefix + day.title);
+    const prefixParts = [getFeastEmoji(day.rank), getFastingEmoji(day.fasting)].filter(Boolean);
+    const titleText = day.title || day.fastingLabel;
+    const summary = escapeIcsText(prefixParts.length ? `${prefixParts.join(' ')} ${titleText}` : titleText);
 
     const descParts: string[] = [];
     if (day.rank === 'red-cross') {
-      descParts.push(locale.labels.redCross);
+      descParts.push(`🔴 ${locale.labels.redCross}`);
     } else if (day.rank === 'black-cross') {
-      descParts.push(locale.labels.blackCross);
+      descParts.push(`⚫ ${locale.labels.blackCross}`);
     }
 
     if (day.fastingLabel) {
+      const fastingEmoji = getFastingEmoji(day.fasting);
+      const fastingPrefix = fastingEmoji ? fastingEmoji + ' ' : '';
       if (day.fasting === 'none') {
-        descParts.push(day.fastingLabel);
+        descParts.push(`${fastingPrefix}${day.fastingLabel}`);
       } else {
-        descParts.push(`Post: ${day.fastingLabel}`);
+        descParts.push(`${fastingPrefix}Post: ${day.fastingLabel}`);
       }
     }
 
@@ -107,6 +133,14 @@ export function generateIcs(days: CalendarDay[], options: IcsOptions): string {
 
     if (day.note) {
       descParts.push(day.note);
+    }
+
+    if (day.iconPageUrl) {
+      descParts.push(`Icoană: ${day.iconPageUrl}`);
+    }
+
+    if (day.sourceUrl) {
+      descParts.push(`Sinaxar: ${day.sourceUrl}`);
     }
 
     const dayUrl = `${baseUrl}/#${day.date}`;

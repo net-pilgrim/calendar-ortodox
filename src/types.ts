@@ -62,6 +62,8 @@ export interface CalendarDay {
   note?: string;
   isMovable: boolean;
   imageUrl?: string;
+  iconPageUrl?: string;
+  sourceUrl?: string;
 }
 
 export interface DayOverride {
@@ -71,8 +73,11 @@ export interface DayOverride {
   imageUrl?: string;
   rank?: FeastRank;
   fastingLabel?: string;
+  fasting?: FastingType;
   note?: string;
   saintTitle?: string;
+  iconPageUrl?: string;
+  sourceUrl?: string;
 }
 
 export interface YearOverrideFile {

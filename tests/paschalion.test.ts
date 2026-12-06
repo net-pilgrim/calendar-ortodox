@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { getOrthodoxEaster, getFastingType } from '../src/paschalion.ts';
 import { buildYearCalendar, loadLocale } from '../src/calendar.ts';
 import { parseDoxologiaMonthHtml } from '../src/scrape-doxologia.ts';
+import { parsePatriarhiaHtml, parseIcoanePangarMonthHtml } from '../src/sync-ro.ts';
 import path from 'node:path';
 
 test('getOrthodoxEaster for years 2024-2030', () => {
@@ -98,6 +99,50 @@ test('parseDoxologiaMonthHtml on realistic HTML snippet', () => {
   `;
   const parsed = parseDoxologiaMonthHtml(html, 2026, 12);
   const day25 = parsed['2026-12-25'];
-  assert.ok(day25, 'Parsed day 25');
+  assert.ok(day25);
+  assert.equal(day25.saintTitle, 'Nașterea Domnului');
   assert.equal(day25.imageUrl, '/sites/default/files/icoana.jpg');
 });
+
+test('parsePatriarhiaHtml parses copData JSON, red-cross, fasting and strips HTML', () => {
+  const html = `
+    <script>
+      var copData = {
+        "calendarData": {
+          "12": [
+            {
+              "data_zilei": "20261225",
+              "titlu_acf": "<span style=\\"color: #e52b34\\">† Nașterea Domnului</span>",
+              "subtitlu_acf": "<p>Dezlegare la pește</p>",
+              "featured_image": "https://example.com/craciun.jpg",
+              "link": "https://example.com/craciun"
+            }
+          ]
+        }
+      };
+    </script>
+  `;
+  const res = parsePatriarhiaHtml(html, 2026);
+  const override = res['2026-12-25'];
+  assert.ok(override);
+  assert.equal(override.title, 'Nașterea Domnului');
+  assert.equal(override.rank, 'red-cross');
+  assert.equal(override.fasting, 'fish');
+  assert.equal(override.imageUrl, 'https://example.com/craciun.jpg');
+});
+
+test('parseIcoanePangarMonthHtml extracts day number, imageUrl and iconPageUrl', () => {
+  const html = `
+    <article class="agenda-item">
+      <span class="agenda-dnum">25</span>
+      <img src="/storage/catalog/icons/craciun.webp" />
+    </article>
+  `;
+  const res = parseIcoanePangarMonthHtml(html, 2026, 12);
+  const item = res['2026-12-25'];
+  assert.ok(item);
+  assert.equal(item.imageUrl, 'https://icoanepangar.ro/storage/catalog/icons/craciun.webp');
+  assert.equal(item.iconPageUrl, 'https://icoanepangar.ro/calendar-ortodox/2026/12/25/');
+});
+
+

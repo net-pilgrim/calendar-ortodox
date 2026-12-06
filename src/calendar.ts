@@ -143,36 +143,42 @@ export function buildYearCalendar(locale: LocaleConfig, year: number, overrides?
 
     if (overrides && overrides[dateStr]) {
       const ov = overrides[dateStr];
+      if (ov.title) {
+        dayObj.title = ov.title;
+      }
+      const combinedTitles = ov.allTitles ?? (ov.title ? [ov.title] : []);
+      for (const t of combinedTitles) {
+        if (!dayObj.allTitles.includes(t)) {
+          dayObj.allTitles.push(t);
+        }
+      }
+      if (dayObj.title === '' && dayObj.allTitles.length > 0) {
+        dayObj.title = dayObj.allTitles.join(', ');
+      }
+      if (ov.rank) {
+        if (dayObj.rank === 'red-cross') {
+          // keep red-cross
+        } else {
+          dayObj.rank = ov.rank;
+        }
+      }
+      if (ov.fasting) {
+        dayObj.fasting = ov.fasting;
+        dayObj.fastingLabel = locale.labels.fasting[dayObj.fasting];
+      } else if (ov.fastingLabel) {
+        dayObj.fastingLabel = ov.fastingLabel;
+      }
       if (ov.imageUrl) {
         dayObj.imageUrl = ov.imageUrl;
       }
-      if (dayObj.allTitles.length === 0 && ov.title) {
-        dayObj.title = ov.title;
-        dayObj.allTitles = ov.allTitles ? [...ov.allTitles] : [ov.title];
+      if (ov.iconPageUrl) {
+        dayObj.iconPageUrl = ov.iconPageUrl;
       }
-      if (ov.allTitles && ov.allTitles.length > 0) {
-        for (const t of ov.allTitles) {
-          if (!dayObj.allTitles.includes(t)) {
-            dayObj.allTitles.push(t);
-          }
-        }
-        if (dayObj.title === '' && dayObj.allTitles.length > 0) {
-          dayObj.title = dayObj.allTitles.join(', ');
-        } else if (ov.title && !dayObj.title.includes(ov.title)) {
-          // keep or update title if appropriate
-        }
-      }
-      if (ov.title && dayObj.title === '') {
-        dayObj.title = ov.title;
+      if (ov.sourceUrl) {
+        dayObj.sourceUrl = ov.sourceUrl;
       }
       if (ov.note && !dayObj.note) {
         dayObj.note = ov.note;
-      }
-      if (ov.rank) {
-        dayObj.rank = ov.rank;
-      }
-      if (ov.fastingLabel) {
-        dayObj.fastingLabel = ov.fastingLabel;
       }
     }
 

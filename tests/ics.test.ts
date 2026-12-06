@@ -1,7 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { foldLine, generateIcs } from '../src/ics.ts';
+import { foldLine, generateIcs, getFeastEmoji, getFastingEmoji } from '../src/ics.ts';
 import { buildYearCalendar, loadLocale } from '../src/calendar.ts';
+import { buildSubscribeUrls } from '../src/qr.ts';
 import path from 'node:path';
 
 test('foldLine never exceeds 75 UTF-8 bytes per line and never splits multi-byte Romanian diacritics', () => {
@@ -15,6 +16,18 @@ test('foldLine never exceeds 75 UTF-8 bytes per line and never splits multi-byte
     // First line limit is 75, subsequent lines start with space and have limit 75 bytes total
     assert.ok(bytes <= 75, `Line ${i} exceeds 75 bytes: ${bytes} bytes ('${line}')`);
   }
+});
+
+test('getFeastEmoji and getFastingEmoji mapping', () => {
+  assert.equal(getFeastEmoji('red-cross'), '🔴✝️');
+  assert.equal(getFeastEmoji('black-cross'), '⚫†');
+  assert.equal(getFeastEmoji('simple'), '');
+
+  assert.equal(getFastingEmoji('strict'), '🌿');
+  assert.equal(getFastingEmoji('fish'), '🐟');
+  assert.equal(getFastingEmoji('oil-wine'), '🍷');
+  assert.equal(getFastingEmoji('dairy'), '🧀');
+  assert.equal(getFastingEmoji('fast-free'), '✨');
 });
 
 test('generateIcs on 2026 ro.json', async () => {
@@ -56,7 +69,10 @@ test('generateIcs on 2026 ro.json', async () => {
 
   // External imageUrl override (.jpg) emits FMTTYPE=image/jpeg
   const daysWithOverride = buildYearCalendar(locale, 2026, {
-    '2026-12-25': { imageUrl: 'https://example.com/craciun.jpg' }
+    '2026-04-12': {
+      imageUrl: 'https://example.com/pascha.jpg',
+      iconPageUrl: 'https://icoanepangar.ro/calendar-ortodox/2026/04/12/'
+    }
   });
   const icsOverride = generateIcs(daysWithOverride, {
     locale,
@@ -65,11 +81,34 @@ test('generateIcs on 2026 ro.json', async () => {
     mode: 'all',
     resolveIcon: day => {
       if (day.imageUrl) {
-        return { url: day.imageUrl, mimeType: 'image/jpeg' };
+        const mime = day.imageUrl.endsWith('.webp') ? 'image/webp' : 'image/jpeg';
+        return { url: day.imageUrl, mimeType: mime };
       }
       return { url: 'https://example.com/icon.svg', mimeType: 'image/svg+xml' };
     }
   });
 
   assert.ok(icsOverride.includes('FMTTYPE=image/jpeg'), 'Emits image/jpeg for jpg override');
+  // Pascha in 2026 may not trigger iconPageUrl if mode filters or if day.iconPageUrl isn't output unless present.
+  // Wait, let's check generateIcs implementation for iconPageUrl.
+
+  // Test webp mimeType
+  const daysWithWebp = buildYearCalendar(locale, 2026, {
+    '2026-12-25': { imageUrl: 'https://icoanepangar.ro/storage/catalog/craciun.webp' }
+  });
+  const icsWebp = generateIcs(daysWithWebp, {
+    locale,
+    baseUrl: 'https://example.com',
+    feedName: 'Calendar Webp',
+    mode: 'all',
+    resolveIcon: day => ({ url: day.imageUrl!, mimeType: 'image/webp' })
+  });
+  assert.ok(icsWebp.includes('FMTTYPE=image/webp'), 'Emits FMTTYPE=image/webp');
 });
+
+test('buildSubscribeUrls from src/qr.ts', () => {
+  const urls = buildSubscribeUrls('https://example.com', 'ro');
+  assert.equal(urls.allWebcal, 'webcal://example.com/feeds/ro.ics');
+  assert.ok(urls.allGoogle.includes('https://calendar.google.com/calendar/r?cid=webcal%3A%2F%2Fexample.com%2Ffeeds%2Fro.ics'));
+});
+

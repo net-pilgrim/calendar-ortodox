@@ -4,13 +4,14 @@ import { pathToFileURL } from 'node:url';
 import { loadLocale, loadYearOverrides, buildYearCalendar } from './calendar.ts';
 import { loadIconManifest, generateIconFiles, resolveIcon } from './icons.ts';
 import { generateIcs } from './ics.ts';
-import { renderIndexHtml, type SiteBuildInput } from './site.ts';
+import { generateQrSvgs, type QrFiles } from './qr.ts';
 
 interface CliArgs {
   years: number[];
   baseUrl: string;
   out: string;
   locales: string[];
+  noWeb: boolean;
 }
 
 function parseArgs(argv: string[]): CliArgs {
@@ -19,7 +20,8 @@ function parseArgs(argv: string[]): CliArgs {
     years: [currentYear, currentYear + 1],
     baseUrl: process.env.BASE_URL || 'https://net-pilgrim.github.io/calendar-ortodox',
     out: 'dist',
-    locales: []
+    locales: [],
+    noWeb: false
   };
 
   for (const arg of argv) {
@@ -31,6 +33,8 @@ function parseArgs(argv: string[]): CliArgs {
       args.out = arg.replace('--out=', '').trim();
     } else if (arg.startsWith('--locales=')) {
       args.locales = arg.replace('--locales=', '').split(',').map(l => l.trim()).filter(Boolean);
+    } else if (arg === '--no-web') {
+      args.noWeb = true;
     }
   }
 
@@ -76,12 +80,13 @@ export async function main() {
     }
   }
 
-  const siteLocales: SiteBuildInput['locales'] = [];
   let feedsWrittenCount = 0;
 
   for (const code of localeCodes) {
     const localePath = path.join(localesDir, `${code}.json`);
     const localeConfig = await loadLocale(localePath);
+
+    const qrFiles = await generateQrSvgs(args.baseUrl, code, path.join(outDir, 'qr'));
 
     const overridesDir = path.resolve('data/overrides');
     const allDays: any[] = [];
@@ -135,30 +140,36 @@ export async function main() {
       iconSlug: d.iconSlug,
       category: d.category,
       note: d.note,
-      imageUrl: d.imageUrl
+      imageUrl: d.imageUrl,
+      iconPageUrl: d.iconPageUrl,
+      sourceUrl: d.sourceUrl,
+      iconUrl: d.imageUrl ? d.imageUrl : `./icons/${d.iconSlug}.svg`
     }));
 
     await fs.writeFile(path.join(dataOutDir, `${code}.json`), JSON.stringify(compactDays), 'utf8');
+  }
 
-    siteLocales.push({
-      locale: localeConfig,
-      years: args.years,
-      days: allDays,
-      iconUrls
+  // 3. Write meta.json
+  const metaObj = {
+    baseUrl: args.baseUrl,
+    defaultLocale: localeCodes[0] || 'ro',
+    locales: localeCodes
+  };
+  await fs.writeFile(path.join(dataOutDir, 'meta.json'), JSON.stringify(metaObj), 'utf8');
+
+  // 4. Run Vite build unless --no-web is passed
+  if (!args.noWeb) {
+    const { build: viteBuild } = await import('vite');
+    await viteBuild({
+      configFile: path.resolve('vite.config.ts'),
+      build: {
+        outDir: path.resolve(outDir),
+        emptyOutDir: false
+      }
     });
   }
 
-  // 3. Render index.html
-  const htmlInput: SiteBuildInput = {
-    locales: siteLocales,
-    baseUrl: args.baseUrl,
-    defaultLocale: localeCodes[0] || 'ro'
-  };
-
-  const htmlContent = renderIndexHtml(htmlInput);
-  await fs.writeFile(path.join(outDir, 'index.html'), htmlContent, 'utf8');
-
-  // 4. Log concise build summary
+  // 5. Log concise build summary
   console.log(`Build complete! Locales: [${localeCodes.join(', ')}], Years: [${args.years.join(', ')}], Icons: ${iconManifestMap.size}, Feeds written: ${feedsWrittenCount}`);
 }
 
