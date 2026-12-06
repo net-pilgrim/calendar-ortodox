@@ -123,14 +123,25 @@
     return { html: '', class: '' };
   }
 
-  function getFastingEmoji(fasting: string): string {
+  function getFastingLabel(fasting: string): string {
     switch (fasting) {
       case 'strict': return '🌿 Zi de post';
       case 'fish': return '🐟 Dezlegare la pește';
       case 'oil-wine': return '🍷 Dezlegare la ulei și vin';
-      case 'cheese-eggs': return '🧀 Dezlegare la ouă, lapte și brânză';
-      case 'harti': return '✨ Harți';
-      default: return 'Fără post';
+      case 'dairy': return '🧀 Dezlegare la ouă, lapte și brânză';
+      case 'fast-free': return '✨ Harți';
+      default: return '';
+    }
+  }
+
+  function getFastingIcon(fasting: string): string {
+    switch (fasting) {
+      case 'strict': return '🌿';
+      case 'fish': return '🐟';
+      case 'oil-wine': return '🍷';
+      case 'dairy': return '🧀';
+      case 'fast-free': return '✨';
+      default: return '';
     }
   }
 
@@ -197,12 +208,18 @@
         </div>
       </div>
 
+      {#if getRankBadge(currentDay.rank).html || getFastingLabel(currentDay.fasting)}
       <div class="badges">
-        {#if getRankBadge(currentDay.rank).html}
-          <span class={getRankBadge(currentDay.rank).class}>{@html getRankBadge(currentDay.rank).html}</span>
+        {#if currentDay.rank === 'red-cross'}
+          <span class="badge red"><span class="cross-glyph cross-red" title="Sărbătoare mare">✚</span></span>
+        {:else if currentDay.rank === 'black-cross'}
+          <span class="badge black"><span class="cross-glyph cross-black" title="Sărbătoare">†</span></span>
         {/if}
-        <span class="badge fasting">{getFastingEmoji(currentDay.fasting)}</span>
+        {#if getFastingLabel(currentDay.fasting)}
+          <span class="badge fasting">{getFastingLabel(currentDay.fasting)}</span>
+        {/if}
       </div>
+      {/if}
 
       <div class="saint-details">
         <h2>{currentDay.title}</h2>
@@ -265,8 +282,8 @@
     </div>
 
     <div class="emoji-legend">
-      <span><span class="cross-red">✚</span> Cruce roșie</span>
-      <span><span class="cross-black">†</span> Cruce neagră</span>
+      <span><span class="cross-red">✚</span> Sărbătoare mare</span>
+      <span><span class="cross-black">†</span> Sărbătoare</span>
       <span>🌿 Post</span>
       <span>🐟 Pește</span>
       <span>🍷 Ulei și vin</span>
@@ -282,9 +299,9 @@
         <li>
           <button onclick={() => { selectedDate = feast.date; window.location.hash = selectedDate; window.scrollTo({ top: 0, behavior: 'smooth' }); }}>
             <span class="feast-date">{feast.date}</span>
-            <span class="feast-badge">{feast.rank === 'red-cross' ? '<span class="cross-red">✚</span>' : '<span class="cross-black">†</span>'}</span>
+            <span class="feast-badge">{#if feast.rank === 'red-cross'}<span class="cross-red">✚</span>{:else}<span class="cross-black">†</span>{/if}</span>
             <span class="feast-title">{feast.title}</span>
-            <span class="feast-fasting">{getFastingEmoji(feast.fasting).split(' ')[0]}</span>
+            {#if getFastingIcon(feast.fasting)}<span class="feast-fasting">{getFastingIcon(feast.fasting)}</span>{/if}
           </button>
         </li>
       {/each}
