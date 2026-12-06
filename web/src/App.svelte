@@ -118,8 +118,8 @@
   }
 
   function getRankBadge(rank: string): { html: string; class: string } {
-    if (rank === 'red-cross') return { html: '<span class="cross-glyph cross-red" title="Sărbătoare mare">✚</span>', class: 'badge red' };
-    if (rank === 'black-cross') return { html: '<span class="cross-glyph cross-black" title="Sărbătoare">†</span>', class: 'badge black' };
+    if (rank === 'red-cross') return { html: '<span class="cross-glyph cross-red" title="Sărbătoare mare">✝</span>', class: 'badge red' };
+    if (rank === 'black-cross') return { html: '<span class="cross-glyph cross-black" title="Sărbătoare">✝</span>', class: 'badge black' };
     return { html: '', class: '' };
   }
 
@@ -178,7 +178,7 @@
       </label>
       <label>
         <input type="radio" bind:group={isMajorFeed} value={true} />
-        ✚ Doar sărbători mari
+        <span class="cross-red">✝</span> Doar sărbători mari
       </label>
     </div>
 
@@ -208,8 +208,8 @@
     </div>
 
     <div class="emoji-legend">
-      <span><span class="cross-red">✚</span> Sărbătoare mare</span>
-      <span><span class="cross-black">†</span> Sărbătoare</span>
+      <span><span class="cross-red">✝</span> Sărbătoare mare</span>
+      <span><span class="cross-black">✝</span> Sărbătoare</span>
       <span>🌿 Post</span>
       <span>🐟 Pește</span>
       <span>🍷 Ulei și vin</span>
@@ -241,9 +241,9 @@
       {#if getRankBadge(currentDay.rank).html || getFastingLabel(currentDay.fasting)}
       <div class="badges">
         {#if currentDay.rank === 'red-cross'}
-          <span class="badge red"><span class="cross-glyph cross-red" title="Sărbătoare mare">✚</span></span>
+          <span class="badge red"><span class="cross-glyph cross-red" title="Sărbătoare mare">✝</span></span>
         {:else if currentDay.rank === 'black-cross'}
-          <span class="badge black"><span class="cross-glyph cross-black" title="Sărbătoare">†</span></span>
+          <span class="badge black"><span class="cross-glyph cross-black" title="Sărbătoare">✝</span></span>
         {/if}
         {#if getFastingLabel(currentDay.fasting)}
           <span class="badge fasting">{getFastingLabel(currentDay.fasting)}</span>
@@ -386,17 +386,18 @@
     font-weight: 600;
   }
 
-  .cross-glyph.cross-red {
+  .cross-red {
     color: #c81e1e;
-    font-size: 1.35rem;
     font-weight: 700;
-    line-height: 1;
   }
 
-  .cross-glyph.cross-black {
+  .cross-black {
     color: #1f1f1f;
-    font-size: 1.25rem;
     font-weight: 700;
+  }
+
+  .cross-glyph {
+    font-size: 1.35rem;
     line-height: 1;
   }
 
