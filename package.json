@@ -1,0 +1,16 @@
+{
+  "name": "calendar-ortodox",
+  "version": "1.0.0",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "build": "rm -rf dist && npx tsx src/build.ts",
+    "sync:doxologia": "npx tsx src/scrape-doxologia.ts",
+    "test": "npx tsx --test tests/*.test.ts",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "typescript": "^5.7.0"
+  }
+}
